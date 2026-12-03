@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#f59e0b" />
+<meta name="description" content="StarPulse by Jayanta — Celebrity Full-HD posters, Bollywood & Hollywood news in 11 Indian languages, Google Search launcher, and interactive entertainment." />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<title>StarPulse — Powered by Jayanta</title>
+<style>
+  :root {
+    --bg: #090712;
+    --surface: #131022;
+    --surface-2: #1c1733;
+    --border: rgba(255,255,255,0.1);
+    --text: #f8fafc;
+    --muted: #a1a1aa;
+    --gold: #f59e0b;
+    --pink: #ec4899;
+    --violet: #8b5cf6;
+    --emerald: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+    background: radial-gradient(circle at top right, #23133b 0%, var(--bg) 52%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 84px;
+    overflow-x: hidden;
+  }
+
+  /* Splash Screen */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #291447 0%, #07050e 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .logo-badge {
+    width: 96px; height: 96px; border-radius: 26px;
+    background: linear-gradient(135deg, var(--gold), var(--pink), var(--violet));
+    display: grid; place-items: center; font-size: 42px; font-weight: 900; color: #090712;
+    box-shadow: 0 0 40px rgba(245, 158, 11, 0.45);
+    animation: pulseGlow 1.8s infinite alternate;
+  }
+  @keyframes pulseGlow {
+    from { transform: scale(0.97); box-shadow: 0 0 24px rgba(245,158,11,0.35); }
+    to { transform: scale(1.04); box-shadow: 0 0 46px rgba(236,72,153,0.55); }
+  }
+  .splash-title { font-size: 32px; font-weight: 800; margin-top: 18px; letter-spacing: 0.5px; }
+  .splash-sub { color: var(--gold); font-size: 13px; font-weight: 600; margin-top: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .splash-bar { width: 190px; height: 4px; background: rgba(255,255,255,0.12); border-radius: 99px; margin-top: 22px; overflow: hidden; }
+  .splash-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--pink)); transition: width 1.1s ease; }
+
+  /* Login Modal */
+  #loginModal {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(5, 4, 10, 0.92); backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  #loginModal.open { display: flex; }
+  .login-card {
+    width: 100%; max-width: 410px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 22px; padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .login-card h2 { font-size: 22px; margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .field input, .field select {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 15px; outline: none;
+  }
+  .field input:focus { border-color: var(--gold); }
+  .btn-primary {
+    width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    color: #090712; font-weight: 800; font-size: 15px; cursor: pointer;
+  }
+  .btn-secondary {
+    padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(9, 7, 18, 0.86); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand-mini { display: flex; align-items: center; gap: 10px; }
+  .brand-mini .ic {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    display: grid; place-items: center; font-weight: 900; color: #090712; font-size: 18px;
+  }
+  .brand-mini .nm { font-weight: 800; font-size: 16px; line-height: 1.1; }
+  .brand-mini .by { font-size: 10px; color: var(--gold); letter-spacing: 0.4px; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .lang-select {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; max-width: 132px;
+  }
+  .install-pill {
+    display: none; background: var(--emerald); color: #04130d; border: none;
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .install-pill.show { display: inline-block; }
+
+  /* Container & Sections */
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(236,72,153,0.14), rgba(139,92,246,0.16));
+    border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .hero-banner h1 { font-size: 20px; margin-bottom: 4px; }
+  .hero-banner p { font-size: 13px; color: var(--muted); }
+  .user-chip {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 12px; font-size: 12px;
+  }
+
+  /* Google Search Launcher */
+  .google-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px; margin-bottom: 18px;
+  }
+  .google-row { display: flex; gap: 8px; }
+  .google-row input {
+    flex: 1; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px;
+  }
+  .google-btn {
+    padding: 0 18px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+    color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 11px; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--gold); }
+
+  /* Tabs */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 18px; }
+
+  /* Grid & Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .poster-preview {
+    height: 175px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; background: linear-gradient(135deg, #2b1055, #7597de);
+  }
+  .poster-tag {
+    align-self: flex-start; background: rgba(0,0,0,0.55); color: var(--gold);
+    font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .poster-name { font-size: 22px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .poster-sub { font-size: 12px; opacity: 0.92; }
+  .card-body { padding: 14px; }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; line-height: 1.35; }
+  .card-text { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-dl {
+    flex: 1; padding: 10px 12px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    color: #090712; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+
+  /* Reader Mode */
+  #readerModal {
+    position: fixed; inset: 0; z-index: 8500;
+    background: rgba(6, 5, 12, 0.92); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #readerModal.open { display: flex; }
+  .reader-box {
+    width: 100%; max-width: 620px; max-height: 86vh; overflow-y: auto;
+    background: #141124; border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+  }
+  .reader-controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .reader-article { line-height: 1.75; color: #e4e4e7; font-size: 16px; }
+
+  /* Trivia & Security */
+  .box-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px; margin-bottom: 14px;
+  }
+  .option-btn {
+    width: 100%; text-align: left; padding: 11px 14px; margin-top: 8px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 13px; cursor: pointer;
+  }
+  .option-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); }
+  .option-btn.wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+
+  /* Bottom Nav */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(11, 9, 22, 0.94); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 10px;
+  }
+  .nav-btn.active { color: var(--gold); background: rgba(245,158,11,0.12); }
+  .nav-btn span.ico { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- Splash Intro -->
+<div id="splash">
+  <div class="logo-badge">★</div>
+  <div class="splash-title">StarPulse</div>
+  <div class="splash-sub">Powered by Jayanta • Full-HD & Cinema Hub</div>
+  <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+</div>
+
+<!-- Login Modal (Name + Phone Number) -->
+<div id="loginModal">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <div class="ic" style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--pink));display:grid;place-items:center;font-weight:900;color:#090712;">★</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;">StarPulse Login</div>
+        <div style="font-size:11px;color:var(--gold);">Created by Jayanta</div>
+      </div>
+    </div>
+    <p>Enter your name and mobile number to personalize your StarPulse session on this device.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="userName">Full Name / নাম</label>
+        <input id="userName" type="text" required placeholder="e.g. Jayanta Biswas" />
+      </div>
+      <div class="field">
+        <label for="userPhone">Phone Number / ফোন নম্বর</label>
+        <input id="userPhone" type="tel" required pattern="[0-9+\-\s]{8,15}" placeholder="e.g. +91 9876543210" />
+      </div>
+      <button class="btn-primary" type="submit">Continue to StarPulse →</button>
+    </form>
+  </div>
+</div>
+
+<!-- Top Header -->
+<header>
+  <div class="brand-mini">
+    <div class="ic">★</div>
+    <div>
+      <div class="nm">StarPulse</div>
+      <div class="by">By Jayanta • Official Hub</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button id="installBtn" class="install-pill">Install App</button>
+    <select id="langSelect" class="lang-select" aria-label="Indian Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी (Hindi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+    </select>
+    <button class="btn-secondary" id="editProfileBtn">Profile</button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Greeting -->
+  <section class="hero-banner">
+    <div>
+      <h1 id="heroTitle">Welcome to StarPulse</h1>
+      <p id="heroSub">Download Full-HD (1920×1080) celebrity posters, read Bollywood & Hollywood news, and search Google directly.</p>
+    </div>
+    <div class="user-chip" id="userChip">Guest • Not logged in</div>
+  </section>
+
+  <!-- Google Search Launcher -->
+  <section class="google-box">
+    <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px;">🔍 Google Search Engine</div>
+    <form class="google-row" id="googleSearchForm">
+      <input id="googleInput" type="text" placeholder="Search celebrities, movies, trailers, or news on Google..." />
+      <button class="google-btn" type="submit">Google Search</button>
+    </form>
+    <div class="quick-chips">
+      <button class="chip" data-q="Bollywood latest news today">Bollywood News</button>
+      <button class="chip" data-q="Hollywood movie updates">Hollywood Updates</button>
+      <button class="chip" data-q="Indian cinema box office">Box Office</button>
+      <button class="chip" data-q="Celebrity red carpet photos">Red Carpet</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: Full-HD Posters -->
+  <section id="tab-posters" class="tab-panel active">
+    <div class="section-head">
+      <h2 id="postersHeading">Full-HD Celebrity Posters (1920×1080 PNG)</h2>
+      <span style="font-size:12px;color:var(--muted);">Instant HD Canvas Export</span>
+    </div>
+    <div class="grid" id="postersGrid"></div>
+  </section>
+
+  <!-- TAB 2: News & Reader Mode -->
+  <section id="tab-news" class="tab-panel">
+    <div class="section-head">
+      <h2 id="newsHeading">Bollywood, Hollywood & World Media</h2>
+      <span style="font-size:12px;color:var(--muted);">Tap "Reader Mode" for comfortable reading</span>
+    </div>
+    <div class="grid" id="newsGrid"></div>
+  </section>
+
+  <!-- TAB 3: Entertainment / Trivia -->
+  <section id="tab-fun" class="tab-panel">
+    <div class="section-head">
+      <h2>Cinema Trivia & Fan Poll</h2>
+    </div>
+    <div class="box-card" id="triviaBox"></div>
+    <div class="box-card" id="pollBox"></div>
+  </section>
+
+  <!-- TAB 4: Security & Creator Info -->
+  <section id="tab-security" class="tab-panel">
+    <div class="section-head">
+      <h2>Security & Ownership — Jayanta</h2>
+    </div>
+    <div class="box-card">
+      <h3 style="margin-bottom:8px;color:var(--gold);">Creator & Brand Attribution</h3>
+      <p style="font-size:14px;line-height:1.65;color:#e4e4e7;">
+        This application (<strong>StarPulse</strong>) is branded and created under <strong>Jayanta</strong>. All custom branding headers, UI layouts, and built-in poster exports carry Jayanta ownership marks.
+      </p>
+    </div>
+    <div class="box-card">
+      <h3 style="margin-bottom:8px;color:var(--emerald);">Honest Security & Anti-Copy Notes</h3>
+      <ul style="font-size:13px;line-height:1.7;color:var(--muted);padding-left:18px;">
+        <li><strong>Local Session Storage:</strong> Your login name and phone number are stored locally in your browser (<code>localStorage</code>) unless connected to an external backend database.</li>
+        <li><strong>HTTPS & PWA Integrity:</strong> Host over <code>https://</code> so Service Workers and PWA installation work securely without mixed-content warnings.</li>
+        <li><strong>Copy Deterrence vs Reality:</strong> Right-click/shortcut deterrents can slow casual copying, while moving sensitive logic or private API keys to a server protects secrets—though client-side web code can always be inspected by determined users.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- Reader Mode Modal -->
+<div id="readerModal">
+  <div class="reader-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <span style="font-size:12px;font-weight:800;color:var(--gold);">📖 READER MODE</span>
+      <button class="btn-secondary" id="closeReaderBtn">Close ✕</button>
+    </div>
+    <div class="reader-controls">
+      <button class="btn-secondary" id="fontDecBtn">A- Smaller</button>
+      <button class="btn-secondary" id="fontIncBtn">A+ Larger</button>
+      <button class="btn-secondary" id="sepiaToggleBtn">Warm Paper Tone</button>
+    </div>
+    <h2 id="readerTitle" style="font-size:21px;margin-bottom:12px;"></h2>
+    <div id="readerBody" class="reader-article"></div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-posters"><span class="ico">🖼️</span><span>HD Photos</span></button>
+  <button class="nav-btn" data-tab="tab-news"><span class="ico">📰</span><span>News</span></button>
+  <button class="nav-btn" data-tab="tab-fun"><span class="ico">🎯</span><span>Trivia</span></button>
+  <button class="nav-btn" data-tab="tab-security"><span class="ico">🛡️</span><span>Security</span></button>
+</nav>
+
+<script>
+(function() {
+  // Deter casual context menu / inspect shortcuts (honest deterrence only)
+  document.addEventListener('contextmenu', function(e) {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+
+  // Register Service Worker for PWA
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // PWA Install Prompt
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.classList.add('show');
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.classList.remove('show');
+  });
+
+  // Splash animation
+  setTimeout(() => {
+    const fill = document.getElementById('splashFill');
+    if (fill) fill.style.width = '100%';
+  }, 80);
+  setTimeout(() => {
+    const sp = document.getElementById('splash');
+    if (sp) sp.classList.add('hide');
+    checkLogin();
+  }, 1350);
+
+  // Localized UI labels across 11 Indian languages
+  const I18N = {
+    en: { welcome: "Welcome to StarPulse", sub: "Full-HD 1920×1080 celebrity posters, Bollywood & Hollywood news, and Google Search by Jayanta.", dl: "Download Full-HD", read: "Reader Mode" },
+    hi: { welcome: "StarPulse में आपका स्वागत है", sub: "जयंता द्वारा प्रस्तुत Full-HD पोस्टर, बॉलीवुड और हॉलीवुड समाचार तथा Google सर्च।", dl: "Full-HD डाउनलोड", read: "रीडर मोड" },
+    bn: { welcome: "StarPulse-এ আপনাকে স্বাগতম", sub: "জয়ন্ত নির্মিত Full-HD পোস্টার, বলিউড ও হলিউড খবর এবং Google সার্চ সুবিধা।", dl: "Full-HD ডাউনলোড", read: "রিডার মোড" },
+    te: { welcome: "StarPulse కు స్వాగతం", sub: "జయంత రూపొందించిన Full-HD పోస్టర్లు, బాలీవుడ్ & హాలీవుడ్ వార్తలు మరియు Google సెర్చ్.", dl: "Full-HD డౌన్‌లోడ్", read: "రీడర్ మోడ్" },
+    mr: { welcome: "StarPulse मध्ये आपले स्वागत आहे", sub: "जयंत निर्मित Full-HD पोस्टर्स, बॉलिवूड व हॉलिवूड बातम्या आणि Google सर्च.", dl: "Full-HD डाउनलोड", read: "रीडर मोड" },
+    ta: { welcome: "StarPulse-க்கு வருக", sub: "ஜெயந்த உருவாக்கிய Full-HD போஸ்டர்கள், பாலிவுட் & ஹாலிவுட் செய்திகள் மற்றும் Google தேடல்.", dl: "Full-HD பதிவிறக்கம்", read: "ரீடர் மோடு" },
+    gu: { welcome: "StarPulse માં તમારું સ્વાગત છે", sub: "જયંત દ્વારા બનાવેલ Full-HD પોસ્ટર્સ, બોલિવૂડ અને હોલીવુડ સમાચાર અને Google સર્ચ.", dl: "Full-HD ડાઉનલોડ", read: "રીડર મોડ" },
+    kn: { welcome: "StarPulse ಗೆ ಸುಸ್ವಾಗತ", sub: "ಜಯಂತ ರಚಿಸಿದ Full-HD ಪೋಸ್ಟರ್‌ಗಳು, ಬಾಲಿವುಡ್ ಮತ್ತು ಹಾಲಿವುಡ್ ಸುದ್ದಿ ಹಾಗೂ Google ಹುಡುಕಾಟ.", dl: "Full-HD ಡೌನ್‌ಲೋಡ್", read: "ರೀಡರ್ ಮೋಡ್" },
+    ml: { welcome: "StarPulse-ലേക്ക് സ്വാഗതം", sub: "ജയന്ത നിർമ്മിച്ച Full-HD പോസ്റ്ററുകൾ, ബോളിവുഡ് & ഹോളിവുഡ് വാർത്തകൾ, Google തിരച്ചിൽ.", dl: "Full-HD ഡൗൺലോഡ്", read: "റീഡർ മോഡ്" },
+    pa: { welcome: "StarPulse ਵਿੱਚ ਜੀ ਆਇਆ ਨੂੰ", sub: "ਜਯੰਤ ਦੁਆਰਾ ਬਣਾਈ Full-HD ਪੋਸਟਰ, ਬਾਲੀਵੁੱਡ ਤੇ ਹਾਲੀਵੁੱਡ ਖ਼ਬਰਾਂ ਅਤੇ Google ਖੋਜ।", dl: "Full-HD ਡਾਊਨਲੋਡ", read: "ਰੀਡਰ ਮੋਡ" },
+    or: { welcome: "StarPulse କୁ ସ୍ୱାଗତ", sub: "ଜୟନ୍ତ ପ୍ରସ୍ତୁତ Full-HD ପୋଷ୍ଟର, ବଲିଉଡ ଓ ହଲିଉଡ ଖବର ଏବଂ Google ସନ୍ଧାନ।", dl: "Full-HD ଡାଉନଲୋଡ୍", read: "ରିଡର୍ ମୋଡ୍" }
+  };
+
+  const POSTERS = [
+    { id: "bolly-icon", cat: "Bollywood Spotlight", star: "Aarav Malhotra", tagline: "Action Drama • Festive Premiere Edition", c1: "#3b0764", c2: "#f59e0b" },
+    { id: "holly-sci", cat: "Hollywood Premiere", star: "Elena Vance", tagline: "Galactic Chronicle • IMAX Special", c1: "#0f172a", c2: "#ec4899" },
+    { id: "pan-india", cat: "Pan-India Cinema", star: "Vikramaditya Rao", tagline: "Mythic Spectacle • Collector Poster", c1: "#451a03", c2: "#10b981" },
+    { id: "music-star", cat: "Global Pop & Stage", star: "Zoya Khan", tagline: "World Tour • Live Arena Edition", c1: "#1e1b4b", c2: "#06b6d4" }
+  ];
+
+  const NEWS = [
+    {
+      cat: "Bollywood",
+      title: "High-Octane Action & Musical Trends Shaping Indian Theatres",
+      summary: "Filmmakers across Mumbai and regional hubs are blending practical stunts with rich folk-fusion scores.",
+      body: "Across Indian cinema, audiences are gravitating toward theatrical spectacles that combine high-energy choreography, emotional family arcs, and soundtracks rooted in regional rhythms. Cinema owners report strong weekend footfall when trailers highlight clear storytelling and distinct visual worlds."
+    },
+    {
+      cat: "Hollywood",
+      title: "Behind the Scenes: Modern Visual Storytelling & Sound Design",
+      summary: "How sound mixing, virtual production stages, and tight pacing keep global releases engaging.",
+      body: "Global entertainment studios increasingly balance practical on-location shoots with refined sound design and visual effects. Editors focus on tighter runtime pacing so viewers stay hooked from the opening act through the climax."
+    },
+    {
+      cat: "World Media",
+      title: "Short-Form Fan Culture & Multi-Language Creator Communities",
+      summary: "Fans share edits, trivia, and reviews in their own native scripts across mobile screens.",
+      body: "Digital entertainment has become deeply multilingual. Viewers love discovering film trivia, poster edits, and commentary in their mother tongue—making clean reader modes and fast mobile loading essential."
+    }
+  ];
+
+  let currentLang = localStorage.getItem('sp_lang') || 'en';
+  const langSelect = document.getElementById('langSelect');
+  langSelect.value = currentLang;
+
+  function applyLang() {
+    const t = I18N[currentLang] || I18N.en;
+    document.getElementById('heroTitle').textContent = t.welcome;
+    document.getElementById('heroSub').textContent = t.sub;
+    renderPosters(t.dl);
+    renderNews(t.read);
+  }
+
+  langSelect.addEventListener('change', () => {
+    currentLang = langSelect.value;
+    localStorage.setItem('sp_lang', currentLang);
+    applyLang();
+  });
+
+  // Login logic
+  const loginModal = document.getElementById('loginModal');
+  const loginForm = document.getElementById('loginForm');
+  const userChip = document.getElementById('userChip');
+
+  function updateUserChip() {
+    const name = localStorage.getItem('sp_user_name');
+    const phone = localStorage.getItem('sp_user_phone');
+    if (name && phone) {
+      userChip.textContent = `👤 ${name} • ${phone}`;
+    } else {
+      userChip.textContent = 'Guest • Login required';
+    }
+  }
+
+  function checkLogin() {
+    updateUserChip();
+    if (!localStorage.getItem('sp_user_name') || !localStorage.getItem('sp_user_phone')) {
+      document.getElementById('userName').value = localStorage.getItem('sp_user_name') || '';
+      document.getElementById('userPhone').value = localStorage.getItem('sp_user_phone') || '';
+      loginModal.classList.add('open');
+    }
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('userName').value.trim();
+    const phone = document.getElementById('userPhone').value.trim();
+    if (!name || !phone) return;
+    localStorage.setItem('sp_user_name', name);
+    localStorage.setItem('sp_user_phone', phone);
+    updateUserChip();
+    loginModal.classList.remove('open');
+  });
+
+  document.getElementById('editProfileBtn').addEventListener('click', () => {
+    document.getElementById('userName').value = localStorage.getItem('sp_user_name') || '';
+    document.getElementById('userPhone').value = localStorage.getItem('sp_user_phone') || '';
+    loginModal.classList.add('open');
+  });
+
+  // Google Search Launcher
+  function openGoogleQuery(q) {
+    const query = (q || '').trim();
+    if (!query) return;
+    const url = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  document.getElementById('googleSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    openGoogleQuery(document.getElementById('googleInput').value);
+  });
+  document.querySelectorAll('.chip').forEach((ch) => {
+    ch.addEventListener('click', () => {
+      const q = ch.getAttribute('data-q');
+      document.getElementById('googleInput').value = q;
+      openGoogleQuery(q);
+    });
+  });
+
+  // Full-HD 1920x1080 Canvas Poster Generator
+  function downloadFullHDPoster(item) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 1920, 1080);
+    grad.addColorStop(0, item.c1);
+    grad.addColorStop(1, item.c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // Decorative circles
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.beginPath();
+    ctx.arc(1540, 340, 320, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(64, 64, 1792, 952);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(item.cat.toUpperCase() + '  •  FULL-HD 1080P', 120, 170);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 108px sans-serif';
+    ctx.fillText(item.star, 120, 490);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '600 44px sans-serif';
+    ctx.fillText(item.tagline, 120, 580);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText('StarPulse • Created by Jayanta', 120, 930);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = item.id + '-fullhd-jayanta.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, 'image/png');
+  }
+
+  function renderPosters(dlLabel) {
+    const grid = document.getElementById('postersGrid');
+    grid.innerHTML = '';
+    POSTERS.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="poster-preview" style="background:linear-gradient(135deg, ${p.c1}, ${p.c2});">
+          <span class="poster-tag">${p.cat} • 1920×1080</span>
+          <div>
+            <div class="poster-name">${p.star}</div>
+            <div class="poster-sub">${p.tagline}</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${p.star} — HD Poster</div>
+          <div class="card-text">High-resolution 1920×1080 PNG wallpaper branded with StarPulse by Jayanta.</div>
+          <div class="card-actions">
+            <button class="btn-dl">${dlLabel}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.btn-dl').addEventListener('click', () => downloadFullHDPoster(p));
+      grid.appendChild(card);
+    });
+  }
+
+  // News & Reader Mode
+  const readerModal = document.getElementById('readerModal');
+  const readerBody = document.getElementById('readerBody');
+  let readerFontSize = 16;
+
+  function renderNews(readLabel) {
+    const grid = document.getElementById('newsGrid');
+    grid.innerHTML = '';
+    NEWS.forEach((n) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-body">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;text-transform:uppercase;">${n.cat}</div>
+          <div class="card-title">${n.title}</div>
+          <div class="card-text">${n.summary}</div>
+          <div class="card-actions">
+            <button class="btn-secondary" style="flex:1;">${readLabel}</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        document.getElementById('readerTitle').textContent = n.title;
+        readerBody.textContent = n.body;
+        readerFontSize = 16;
+        readerBody.style.fontSize = readerFontSize + 'px';
+        readerModal.classList.add('open');
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('closeReaderBtn').addEventListener('click', () => readerModal.classList.remove('open'));
+  document.getElementById('fontIncBtn').addEventListener('click', () => {
+    readerFontSize = Math.min(24, readerFontSize + 2);
+    readerBody.style.fontSize = readerFontSize + 'px';
+  });
+  document.getElementById('fontDecBtn').addEventListener('click', () => {
+    readerFontSize = Math.max(13, readerFontSize - 2);
+    readerBody.style.fontSize = readerFontSize + 'px';
+  });
+  document.getElementById('sepiaToggleBtn').addEventListener('click', () => {
+    const isWarm = readerBody.style.color === 'rgb(254, 243, 199)';
+    readerBody.style.color = isWarm ? '#e4e4e7' : '#fef3c7';
+  });
+
+  // Trivia & Fan Poll
+  const triviaBox = document.getElementById('triviaBox');
+  triviaBox.innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">🎬 CINEMA TRIVIA</div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Which standard resolution matches Full-HD widescreen display?</div>
+    <button class="option-btn" data-ok="0">1280 × 720 (HD Ready)</button>
+    <button class="option-btn" data-ok="1">1920 × 1080 (Full-HD 1080p)</button>
+    <button class="option-btn" data-ok="0">800 × 600 (SVGA)</button>
+    <div id="triviaFeedback" style="margin-top:10px;font-size:13px;color:var(--emerald);"></div>
+  `;
+  triviaBox.querySelectorAll('.option-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      triviaBox.querySelectorAll('.option-btn').forEach((b) => b.classList.remove('correct', 'wrong'));
+      const ok = btn.getAttribute('data-ok') === '1';
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      document.getElementById('triviaFeedback').textContent = ok
+        ? 'Correct! 1920×1080 is Full-HD.'
+        : 'Not quite—try 1920×1080 for Full-HD.';
+    });
+  });
+
+  const pollBox = document.getElementById('pollBox');
+  function renderPoll() {
+    const votes = JSON.parse(localStorage.getItem('sp_poll') || '{"a":12,"b":9}');
+    const total = Math.max(1, votes.a + votes.b);
+    const pctA = Math.round((votes.a / total) * 100);
+    const pctB = 100 - pctA;
+    pollBox.innerHTML = `
+      <div style="font-size:12px;font-weight:800;color:var(--pink);margin-bottom:6px;">📊 FAN POLL</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px;">What do you enjoy more on StarPulse?</div>
+      <button class="option-btn" id="voteA">Full-HD Poster Downloads (${pctA}% • ${votes.a})</button>
+      <button class="option-btn" id="voteB">Bollywood & Hollywood News (${pctB}% • ${votes.b})</button>
+    `;
+    document.getElementById('voteA').addEventListener('click', () => {
+      votes.a += 1;
+      localStorage.setItem('sp_poll', JSON.stringify(votes));
+      renderPoll();
+    });
+    document.getElementById('voteB').addEventListener('click', () => {
+      votes.b += 1;
+      localStorage.setItem('sp_poll', JSON.stringify(votes));
+      renderPoll();
+    });
+  }
+  renderPoll();
+
+  // Bottom Navigation Tabs
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById(btn.getAttribute('data-tab'));
+      if (target) target.classList.add('active');
+    });
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
